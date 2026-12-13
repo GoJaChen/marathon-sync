@@ -2,9 +2,10 @@ name: 馬拉松表單同步
 
 on:
   schedule:
-    # 每 30 分鐘一次。避開整點與半點：那是 GitHub 排程最擠的時段，
-    # 原本的 */30 在 2026-12 實際一天只跑到 1～2 次。
-    - cron: '13,43 * * * *'
+    # 備援用，一天 4 次。平常每 30 分鐘那一次改由一台常開的電腦用 workflow_dispatch 觸發，
+    # 因為 GitHub 自己的排程不保證會跑（原本的 */30 在 2026-12 實際一天只跑到 1～2 次）。
+    # 這裡不要調回每 30 分鐘：兩邊都全速會超過 Strava 每天 1,000 次的查詢額度。
+    - cron: '13 */6 * * *'
   workflow_dispatch:
     inputs:
       days:
@@ -71,11 +72,10 @@ jobs:
           exit "${failed}"
 
       - name: 取得程式碼
-        if: github.event_name == 'schedule'
         uses: actions/checkout@v4
 
+      # 不分觸發來源都留心跳：GitHub 會把 60 天沒動靜的倉庫的排程停掉
       - name: 每天留一次心跳（避免排程被 GitHub 自動停用）
-        if: github.event_name == 'schedule'
         run: |
           set -euo pipefail
           hour=$(date -u +%-H)
