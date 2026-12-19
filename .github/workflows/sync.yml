@@ -22,7 +22,9 @@ concurrency:
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    # 倉庫變數 CI_RUNNER 設成本機 runner 的標籤（marathon-sync-mac）時在 Mac mini 上跑；刪掉變數就回到 GitHub 的主機。
+    # 那台 runner 只接 main 上這支 sync.yml 的排程與手動觸發，其他 workflow 指過去會被它直接中止。
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - name: 同步（沒跑完就接著跑，最多 8 輪）
         env:
